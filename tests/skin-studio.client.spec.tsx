@@ -1,8 +1,10 @@
 /**
- * Browser-side regression tests for the Skin Studio panel. The first test
- * pins the white-screen bug: editing ONE scheme of a token must always
- * produce a complete { light, dark } pair in the try-on layer — a missing
- * mode used to crash `toColorInput(undefined)` and blank the whole panel.
+ * Browser-side regression tests for the Skin Lab panel. Key pinned behaviors:
+ *  - editing ONE scheme always yields a complete { light, dark } pair
+ *    (the original white-screen regression),
+ *  - the draft lives in the controller (NOT the panel), so unmounting the
+ *    panel never discards it,
+ *  - "save" forwards the draft through the controller save API.
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -16,30 +18,66 @@ const TOKEN: StudioToken = {
   name: '--dsw-alias-brand-primary',
   group: 'alias',
   description: 'Primary brand accent.',
+  zh: '品牌主色（按钮主色、焦点环）',
+  usedBy: ['对话区'],
   light: '#112233',
   dark: '#332211',
 }
 
-function makeStudio(): StudioController {
+interface FakeController extends StudioController {
+  setTrialMock: ReturnType<typeof vi.fn>
+  saveMock: ReturnType<typeof vi.fn>
+}
+
+function makeStudio(): FakeController {
+  const trialListeners = new Set<() => void>()
+  let currentTrial: Record<string, unknown> = {}
+  const setTrialMock = vi.fn((map: Record<string, unknown>) => {
+    currentTrial = map
+    for (const listener of trialListeners) listener()
+  })
+  const resetTrialMock = vi.fn(() => {
+    currentTrial = {}
+    for (const listener of trialListeners) listener()
+  })
+  const saveMock = vi.fn(() => Promise.resolve())
   return {
     tokens: [TOKEN],
     getCurrent: () => '#112233',
-    applyOverrides: vi.fn(),
-    freezeTheme: () => 'skin-studio-test',
+    getTrial: () => currentTrial as never,
+    setTrial: setTrialMock,
+    resetTrial: resetTrialMock,
+    subscribeTrial: (listener) => {
+      trialListeners.add(listener)
+      return () => { trialListeners.delete(listener) }
+    },
+    getSaved: () => ({}),
+    save: saveMock,
+    clearSaved: vi.fn(() => Promise.resolve()),
+    applyBackground: vi.fn(() => Promise.resolve()),
+    getBackground: () => '',
+    getThemes: () => [],
+    freezeTheme: vi.fn(() => Promise.resolve('skin-lab-test')),
+    removeTheme: vi.fn(() => Promise.resolve()),
+    applyTheme: vi.fn(),
+    resetTheme: vi.fn(),
     subscribe: () => () => {},
+    subscribeSaved: () => () => {},
     snapshot: () => ({
       preference: 'dark',
       active: { id: 'dark', colorScheme: 'dark', tokens: {} },
       themes: [],
       revision: 1,
     }),
+    setTrialMock,
+    saveMock,
   }
 }
 
 interface Harness {
   container: HTMLDivElement
   root: Root
-  studio: StudioController
+  studio: FakeController
 }
 
 function mount(): Harness {
@@ -70,28 +108,50 @@ describe('SkinStudioPanel', () => {
     harness.root.unmount()
   })
 
-  it('editing ONE scheme still applies a complete { light, dark } pair (white-screen regression)', () => {
+  it('editing ONE scheme still yields a complete { light, dark } pair (white-screen regression)', () => {
     const harness = mount()
     const row = harness.container.querySelector('.ss-rowMain')
     expect(row).not.toBeNull()
     act(() => { row!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
 
-    // Only the light text input changes; dark must be filled from defaults.
     const lightInput = harness.container.querySelector('.ss-field:nth-child(1) .ss-textInput') as HTMLInputElement
     expect(lightInput).not.toBeNull()
     fireInput(lightInput, 'rgb(1, 2, 3)')
 
-    const calls = (harness.studio.applyOverrides as ReturnType<typeof vi.fn>).mock.calls
-    expect(calls.length).toBeGreaterThan(0)
-    const last = calls[calls.length - 1]![0] as Record<string, { light: string; dark: string }>
+    const last = harness.studio.setTrialMock.mock.calls.at(-1)![0] as Record<string, { light: string; dark: string }>
     expect(last[TOKEN.name]).toEqual({ light: 'rgb(1, 2, 3)', dark: '#332211' })
     harness.root.unmount()
   })
 
-  it('unmounting restores the shipped look (try-on layer removed)', () => {
+  it('unmounting the panel does NOT discard the draft (controller owns it)', () => {
     const harness = mount()
+    const row = harness.container.querySelector('.ss-rowMain')
+    act(() => { row!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+    const lightInput = harness.container.querySelector('.ss-field:nth-child(1) .ss-textInput') as HTMLInputElement
+    fireInput(lightInput, 'rgb(1, 2, 3)')
+
     act(() => { harness.root.unmount() })
-    const calls = (harness.studio.applyOverrides as ReturnType<typeof vi.fn>).mock.calls
-    expect(calls[calls.length - 1]![0]).toBeNull()
+    // The draft outlives the panel: no reset call rode the unmount path.
+    expect(harness.studio.resetTrial).not.toHaveBeenCalled()
+    expect(harness.studio.getTrial()).toEqual({ [TOKEN.name]: { light: 'rgb(1, 2, 3)', dark: '#332211' } })
+  })
+
+  it('saving forwards the draft through the controller save API', () => {
+    const harness = mount()
+    const row = harness.container.querySelector('.ss-rowMain')
+    act(() => { row!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+    const lightInput = harness.container.querySelector('.ss-field:nth-child(1) .ss-textInput') as HTMLInputElement
+    fireInput(lightInput, 'rgb(10, 20, 30)')
+
+    const saveButton = [...harness.container.querySelectorAll('.ss-btn')]
+      .find(button => button.textContent === '保存为皮肤') as HTMLButtonElement
+    expect(saveButton).not.toBeNull()
+    expect(saveButton.disabled).toBe(false)
+    act(() => { saveButton.click() })
+
+    expect(harness.studio.saveMock.mock.calls.length).toBe(1)
+    expect((harness.studio.saveMock.mock.calls[0]![0] as Record<string, { light: string; dark: string }>)[TOKEN.name])
+      .toEqual({ light: 'rgb(10, 20, 30)', dark: '#332211' })
+    harness.root.unmount()
   })
 })

@@ -1,5 +1,5 @@
 /**
- * tsdown config for the dsh-skin-studio package: the Node-half lib build plus
+ * tsdown config for the dsh-skin-lab package: the Node-half lib build plus
  * the browser client bundle. The client bundle emits the official closure
  * factory artifact — `window.__ModuleLoader__.load({ id, factory })` — and
  * resolves the platform modules through the injected `require` (the loader
@@ -22,7 +22,7 @@ const PLATFORM_MODULES = [
   '@deepseek-ai/dsh-client-schema-form',
 ] as const
 
-const ID = 'dsh-skin-studio'
+const ID = 'dsh-skin-lab'
 
 export default defineConfig([
   // Node half (host loader entry): lib/index.js.
@@ -37,9 +37,10 @@ export default defineConfig([
     clean: false,
     // Keep lib/index.js (package.json "type": "module" already marks it ESM).
     fixedExtension: false,
-    // cordis resolves at runtime from the dsh profile tree, never from this
-    // package's install.
-    external: ['@deepseek-ai/cordis'],
+    // cordis + settings + schemastery resolve at runtime from the dsh profile
+    // tree (settings) or the package's own install (schemastery), never
+    // bundled here.
+    external: ['@deepseek-ai/cordis', '@deepseek-ai/dsh-settings', 'schemastery'],
   },
   // Browser client bundle: lib/client.js, a __ModuleLoader__ closure factory.
   {

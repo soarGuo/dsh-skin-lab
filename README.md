@@ -1,6 +1,8 @@
-# dsh-skin-studio
+# dsh-skin-lab
 
-**Skin Studio（皮肤工作台）** — 面向 DSH 皮肤作者的浏览器内开发工具，作为官方形态的动态插件（`dsh.bundle`）安装，不改 DSH 源码。
+**Skin Lab（皮肤实验室）** — 面向 DSH 皮肤作者的浏览器内开发工具，作为官方形态的动态插件（`dsh.bundle`）安装，不改 DSH 源码。
+
+> 与已有的 `dsh-skin-studio`（皮肤管理与分享）不同，Skin Lab 是**开发工具**：token 目录 + 实时试穿 + 主题固化，面向正在创作皮肤的开发者。
 
 ## 功能
 
@@ -12,21 +14,30 @@
 ## 安装
 
 ```sh
-dsh plugin --profile web add dsh-skin-studio
+dsh plugin --profile web add dsh-skin-lab
 ```
 
 开发调试（本地 checkout）：
 
 ```sh
-dsh plugin --profile web add ./path/to/dsh-skin-studio
+dsh plugin --profile web add ./path/to/dsh-skin-lab
 ```
 
 ## 给皮肤作者的工作流
 
-1. 打开 **设置 → 皮肤工作台**；
+1. 打开 **设置 → 皮肤实验室**；
 2. 在 Alias 组里挑语义 token（背景、文字、边框、状态色…），展开并修改 light/dark 值，界面即时变化；
 3. 满意后「固化为主题」预览明暗切换效果，或「复制 JSON」拿 override 清单；
 4. 把 JSON 交给你自己的皮肤加载器（`styles.insert` / 皮肤中心），或基于它写皮肤 CSS。
+
+## 开发
+
+```sh
+pnpm install    # 安装依赖
+pnpm build      # 构建 lib/index.js + lib/client.js
+pnpm test       # vitest（含白屏回归测试）
+pnpm typecheck  # tsc 类型检查
+```
 
 ## Token 目录维护
 
