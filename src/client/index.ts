@@ -19,8 +19,11 @@ import { SkinStudioPanel } from './skin-studio.tsx'
 import { createStudio } from './studio-controller.ts'
 import { STUDIO_CSS } from './studio.css.ts'
 
-/** Services required before the lab can mount its section and saved layer. */
-export const inject = ['slots', 'theme', 'settingsScope']
+/** Services required before the lab can mount its section and saved layer.
+ * `connection` + `remote` are the settingsScope transport — without them the
+ * binder may read a missing connection at apply time and the durable state
+ * silently never replays (the restart-loses-everything bug). */
+export const inject = ['slots', 'theme', 'settingsScope', 'connection', 'remote']
 
 const STYLE_TAG_ID = 'dsh-skin-lab/studio.css'
 
