@@ -25,8 +25,12 @@ import { TOKEN_CATALOG, type CatalogToken } from './token-catalog.generated.ts'
 export interface SkinLabConfig {
   overrides: ThemeTokenOverrides
   themes: FrozenTheme[]
-  /** Preset id whose backdrop image is painted on the body ('' = none). */
+  /** Currently painted backdrop (preset scene or the custom image). */
   background: string
+  /** User-uploaded backdrop, kept independent of preset switching. */
+  customBackdrop: string
+  /** Lock: switching presets keeps the current backdrop instead of the preset's. */
+  backdropLocked: boolean
 }
 
 /** One frozen (registered) selectable theme. */
@@ -67,6 +71,12 @@ export interface StudioController {
   applyBackground(image: string): Promise<void>
   /** The currently painted backdrop image ('' = none). */
   getBackground(): string
+  /** Whether preset switching keeps the current backdrop (lock). */
+  getBackdropLocked(): boolean
+  /** Toggle the backdrop lock (durable). */
+  setBackdropLocked(locked: boolean): Promise<void>
+  /** Store a user-uploaded backdrop: paints it, persists it AND turns the lock on. */
+  setCustomBackdrop(image: string): Promise<void>
   /** The frozen selectable themes (durable, re-registered on boot). */
   getThemes(): readonly FrozenTheme[]
   /** Freeze the draft as a durable selectable theme. */
@@ -118,6 +128,8 @@ export function createStudio(ctx: ClientContext): StudioController {
   let savedDisposer: (() => void) | undefined
   let saved: ThemeTokenOverrides = {}
   let background = ''
+  let customBackdrop = ''
+  let backdropLocked = false
   let frozen: FrozenTheme[] = []
   const frozenDisposers = new Map<string, () => void>()
   const trialListeners = new Set<() => void>()
@@ -187,6 +199,8 @@ export function createStudio(ctx: ClientContext): StudioController {
     frozen = value?.themes ?? []
     for (const entry of frozen) registerFrozen(entry)
     background = value?.background ?? ''
+    customBackdrop = value?.customBackdrop ?? ''
+    backdropLocked = value?.backdropLocked ?? false
     paintBackdrop(background)
     notify(durableListeners)
   }
@@ -239,6 +253,24 @@ export function createStudio(ctx: ClientContext): StudioController {
     },
     getBackground(): string {
       return background
+    },
+    getBackdropLocked(): boolean {
+      return backdropLocked
+    },
+    async setBackdropLocked(locked: boolean): Promise<void> {
+      backdropLocked = locked
+      notify(durableListeners)
+      await scope.set('backdropLocked', locked)
+    },
+    async setCustomBackdrop(image: string): Promise<void> {
+      customBackdrop = image
+      background = image
+      backdropLocked = true
+      paintBackdrop(background)
+      notify(durableListeners)
+      await scope.set('customBackdrop', image)
+      await scope.set('background', image)
+      await scope.set('backdropLocked', true)
     },
     getThemes(): readonly FrozenTheme[] {
       return frozen

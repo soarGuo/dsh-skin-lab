@@ -316,8 +316,8 @@ export const STUDIO_CSS = `
   background: var(--dsw-alias-bg-layer-1);
 }
 [data-skin-studio] .ss-presetRow {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 [data-skin-studio] .ss-presetCard {
@@ -325,7 +325,7 @@ export const STUDIO_CSS = `
   display: flex;
   flex-direction: column;
   gap: 6px;
-  width: 220px;
+  width: 100%;
   padding: 0;
   border: 1px solid var(--dsw-alias-border-l2);
   border-radius: 10px;
@@ -352,6 +352,17 @@ export const STUDIO_CSS = `
   color: var(--dsw-alias-label-tertiary);
   line-height: 1;
 }
+[data-skin-studio] .ss-lockRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+[data-skin-studio] .ss-lockCheck { accent-color: var(--dsw-alias-brand-primary); }
 [data-skin-studio] .ss-presetBody { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 12px; }
 [data-skin-studio] .ss-presetSwatches { display: flex; gap: 5px; }
 [data-skin-studio] .ss-presetSwatches span {

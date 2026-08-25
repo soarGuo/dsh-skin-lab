@@ -26,12 +26,16 @@ const frozenThemeSchema = z.object({
   tokens: z.dict(z.string()),
 })
 
-/** Durable config shape: saved override layer + frozen themes + backdrop preset. */
+/** Durable config shape: saved override layer + frozen themes + backdrop state. */
 export interface SkinLabConfig {
   overrides: Record<string, { light: string; dark: string }>
   themes: Array<{ id: string; colorScheme: string; tokens: Record<string, string> }>
-  /** Preset id whose backdrop image is painted on the body ('' = none). */
+  /** Currently painted backdrop (preset scene or the custom image). */
   background: string
+  /** User-uploaded backdrop, kept independent of preset switching. */
+  customBackdrop: string
+  /** Lock: switching presets keeps the current backdrop instead of the preset's. */
+  backdropLocked: boolean
 }
 
 /** Durable Skin Lab state persisted in the `skin-lab` namespace. */
@@ -39,6 +43,8 @@ export const SkinLabConfigSchema = z.object({
   overrides: z.dict(overrideModeSchema).default({}),
   themes: z.array(frozenThemeSchema).default([]),
   background: z.string().default(''),
+  customBackdrop: z.string().default(''),
+  backdropLocked: z.boolean().default(false),
 })
 
 /**
@@ -48,7 +54,9 @@ export const SkinLabConfigSchema = z.object({
  * @param ctx - cordis context.
  */
 export function apply(ctx: Context): void {
-  installSettingsSection(ctx, SKIN_LAB_NAMESPACE, SkinLabConfigSchema, { overrides: {}, themes: [], background: '' }, {
+  installSettingsSection(ctx, SKIN_LAB_NAMESPACE, SkinLabConfigSchema, {
+    overrides: {}, themes: [], background: '', customBackdrop: '', backdropLocked: false,
+  }, {
     setSource: () => { /* value lives in the scope; the browser half applies it */ },
     onChange: () => { /* the browser half re-applies on scope publish */ },
   })

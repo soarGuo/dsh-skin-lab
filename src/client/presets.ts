@@ -125,10 +125,11 @@ function buildSpectrum(spec: SpectrumSpec): PresetTokens {
   const nightLayer3Rgb = hexToRgb(spec.nightLayer3)
   return {
     // Backgrounds — translucent surfaces let the preset backdrop breathe through
-    '--dsw-alias-bg-base': mode(`rgba(${canvasRgb}, 0.62)`, `rgba(${nightBaseRgb}, 0.78)`),
-    '--dsw-alias-bg-layer-1': mode('rgba(255, 255, 255, 0.92)', `rgba(${nightLayer1Rgb}, 0.88)`),
-    '--dsw-alias-bg-layer-2': mode(`rgba(${layer2Rgb}, 0.90)`, `rgba(${nightLayer2Rgb}, 0.86)`),
-    '--dsw-alias-bg-layer-3': mode(`rgba(${layer3Rgb}, 0.86)`, `rgba(${nightLayer3Rgb}, 0.84)`),
+    // (alpha tuned down so a custom backdrop stays vivid behind the panels)
+    '--dsw-alias-bg-base': mode(`rgba(${canvasRgb}, 0.40)`, `rgba(${nightBaseRgb}, 0.55)`),
+    '--dsw-alias-bg-layer-1': mode('rgba(255, 255, 255, 0.86)', `rgba(${nightLayer1Rgb}, 0.78)`),
+    '--dsw-alias-bg-layer-2': mode(`rgba(${layer2Rgb}, 0.82)`, `rgba(${nightLayer2Rgb}, 0.74)`),
+    '--dsw-alias-bg-layer-3': mode(`rgba(${layer3Rgb}, 0.78)`, `rgba(${nightLayer3Rgb}, 0.70)`),
     '--dsw-alias-bg-mask-1': mode(`rgba(${spec.shadowRgb}, 0.30)`, `rgba(${spec.shadowRgb}, 0.60)`),
     '--dsw-alias-bg-mask-2': mode(`rgba(${spec.shadowRgb}, 0.16)`, `rgba(${spec.shadowRgb}, 0.32)`),
     '--dsw-alias-bg-mask-3': mode(`rgba(${spec.shadowRgb}, 0.50)`, `rgba(${spec.shadowRgb}, 0.72)`),
@@ -249,10 +250,11 @@ function buildSpectrum(spec: SpectrumSpec): PresetTokens {
 
 const sky: PresetTokens = {
   // Backgrounds — translucent so the sky backdrop breathes through
-  '--dsw-alias-bg-base': mode('rgba(232, 242, 251, 0.62)', 'rgba(10, 22, 40, 0.78)'),
-  '--dsw-alias-bg-layer-1': mode('rgba(255, 255, 255, 0.92)', 'rgba(16, 35, 61, 0.88)'),
-  '--dsw-alias-bg-layer-2': mode('rgba(242, 248, 253, 0.90)', 'rgba(21, 46, 77, 0.86)'),
-  '--dsw-alias-bg-layer-3': mode('rgba(228, 238, 248, 0.86)', 'rgba(26, 58, 97, 0.84)'),
+  // (alpha tuned down so a custom backdrop stays vivid behind the panels)
+  '--dsw-alias-bg-base': mode('rgba(232, 242, 251, 0.40)', 'rgba(10, 22, 40, 0.55)'),
+  '--dsw-alias-bg-layer-1': mode('rgba(255, 255, 255, 0.86)', 'rgba(16, 35, 61, 0.78)'),
+  '--dsw-alias-bg-layer-2': mode('rgba(242, 248, 253, 0.82)', 'rgba(21, 46, 77, 0.74)'),
+  '--dsw-alias-bg-layer-3': mode('rgba(228, 238, 248, 0.78)', 'rgba(26, 58, 97, 0.70)'),
   '--dsw-alias-bg-mask-1': mode('rgba(8, 28, 48, 0.30)', 'rgba(0, 8, 20, 0.60)'),
   '--dsw-alias-bg-mask-2': mode('rgba(8, 28, 48, 0.16)', 'rgba(0, 8, 20, 0.32)'),
   '--dsw-alias-bg-mask-3': mode('rgba(8, 28, 48, 0.50)', 'rgba(0, 8, 20, 0.72)'),

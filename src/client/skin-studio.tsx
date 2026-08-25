@@ -192,41 +192,50 @@ export function SkinStudioPanel(props: StudioPanelProps): ReactElement {
     void studio.save(trial).then(() => { flash('已保存为皮肤：刷新页面、重启 dsh 后仍会生效') })
   }
 
-  /** Apply one built-in preset: saves it as the durable skin + backdrop (one click). */
+  /** Apply one built-in preset: saves it as the durable skin; the backdrop
+   * follows only while the lock is off (locked = keep the user's backdrop). */
   const applyPreset = (presetId: string): void => {
     const preset = SKIN_PRESETS.find(p => p.id === presetId)
     if (preset === undefined) return
     void studio.save(preset.overrides).then(() => {
+      if (studio.getBackdropLocked()) {
+        flash(`已应用「${preset.label}」——背景图已锁定，保持当前背景`)
+        return
+      }
       void studio.applyBackground(preset.background).then(() => {
         flash(`已应用「${preset.label}」——配色 + 背景图已保存，跟随明暗切换，刷新后仍在`)
       })
     })
   }
 
-  /** Restore the official look: drop the saved skin, backdrop and draft. */
+  /** Restore the official look: drop the saved skin, backdrop, lock and draft. */
   const restoreOfficial = (): void => {
     studio.resetTrial()
     void studio.clearSaved().then(() => {
-      void studio.applyBackground('').then(() => { flash('已恢复官方外观') })
+      void studio.applyBackground('').then(() => {
+        void studio.setBackdropLocked(false).then(() => { flash('已恢复官方外观') })
+      })
     })
   }
 
-  /** Pick a local image, compress it, and apply it as the durable backdrop. */
+  /** Pick a local image, compress it, and store it as the durable custom backdrop. */
   const pickBackdrop = (event: React.ChangeEvent<HTMLInputElement>): void => {
     const file = event.target.files?.[0]
     event.target.value = '' // allow re-picking the same file
     if (file === undefined) return
     setUploading(true)
     void compressBackdropImage(file).then((dataUrl) => {
-      return studio.applyBackground(dataUrl)
+      return studio.setCustomBackdrop(dataUrl)
     }).then(() => {
-      flash('自定义背景已应用并保存（图片已压缩到 1920px）')
+      flash('自定义背景已应用并保存——背景图已自动锁定，切换主题不会覆盖')
     }).catch((error: unknown) => {
       flash(error instanceof Error ? error.message : '背景图处理失败')
     }).finally(() => {
       setUploading(false)
     })
   }
+
+  const backdropLocked = studio.getBackdropLocked()
 
   /** Is the painted backdrop a custom upload (not one of the built-ins)? */
   const isCustomBackdrop = ((): boolean => {
@@ -482,10 +491,27 @@ export function SkinStudioPanel(props: StudioPanelProps): ReactElement {
                 自定义背景
                 {isCustomBackdrop && <span className="ss-presetCheck">✓ 使用中</span>}
               </span>
+              <label className="ss-lockRow">
+                <input
+                  type="checkbox"
+                  className="ss-lockCheck"
+                  checked={backdropLocked}
+                  onChange={(event) => {
+                    void studio.setBackdropLocked(event.target.checked).then(() => {
+                      flash(event.target.checked
+                        ? '已开启背景锁定：切换主题不再更换背景'
+                        : '已关闭背景锁定：切换主题将使用主题自带背景')
+                    })
+                  }}
+                />
+                <span>背景锁定</span>
+              </label>
               <span className="ss-presetDesc">
                 {uploading
                   ? '正在压缩…'
-                  : '选一张本地图片（≤5MB），自动压缩到 1920px 并持久保存；点预设卡片可随时换回内置背景'}
+                  : backdropLocked
+                    ? '已锁定：切换任何主题都保持当前背景；关闭锁定后主题会带回自带背景'
+                    : '选一张本地图片（≤5MB），自动压缩到 1920px，上传后自动锁定'}
               </span>
             </span>
           </button>

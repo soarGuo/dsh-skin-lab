@@ -53,6 +53,6 @@ export function apply(ctx: ClientContext): void {
     name: 'settings.section',
     id: 'skin-lab',
     order: 130,
-    label: () => '皮肤实验室 Skin Lab',
+    label: () => '皮肤实验室',
   }, () => createElement(SkinStudioPanel, { studio })))
 }

@@ -27,6 +27,9 @@ const TOKEN: StudioToken = {
 interface FakeController extends StudioController {
   setTrialMock: ReturnType<typeof vi.fn>
   saveMock: ReturnType<typeof vi.fn>
+  applyBackgroundMock: ReturnType<typeof vi.fn>
+  /** Flip the stub's backdrop lock (simulates the durable toggle). */
+  setLockedForTest(locked: boolean): void
 }
 
 function makeStudio(): FakeController {
@@ -41,6 +44,8 @@ function makeStudio(): FakeController {
     for (const listener of trialListeners) listener()
   })
   const saveMock = vi.fn(() => Promise.resolve())
+  const applyBackgroundMock = vi.fn(() => Promise.resolve())
+  let backdropLocked = false
   return {
     tokens: [TOKEN],
     getCurrent: () => '#112233',
@@ -54,8 +59,17 @@ function makeStudio(): FakeController {
     getSaved: () => ({}),
     save: saveMock,
     clearSaved: vi.fn(() => Promise.resolve()),
-    applyBackground: vi.fn(() => Promise.resolve()),
+    applyBackground: applyBackgroundMock,
     getBackground: () => '',
+    getBackdropLocked: () => backdropLocked,
+    setBackdropLocked: vi.fn((locked: boolean) => {
+      backdropLocked = locked
+      return Promise.resolve()
+    }),
+    setCustomBackdrop: vi.fn(() => {
+      backdropLocked = true
+      return Promise.resolve()
+    }),
     getThemes: () => [],
     freezeTheme: vi.fn(() => Promise.resolve('skin-lab-test')),
     removeTheme: vi.fn(() => Promise.resolve()),
@@ -71,6 +85,8 @@ function makeStudio(): FakeController {
     }),
     setTrialMock,
     saveMock,
+    applyBackgroundMock,
+    setLockedForTest: (locked) => { backdropLocked = locked },
   }
 }
 
@@ -152,6 +168,20 @@ describe('SkinStudioPanel', () => {
     expect(harness.studio.saveMock.mock.calls.length).toBe(1)
     expect((harness.studio.saveMock.mock.calls[0]![0] as Record<string, { light: string; dark: string }>)[TOKEN.name])
       .toEqual({ light: 'rgb(10, 20, 30)', dark: '#332211' })
+    harness.root.unmount()
+  })
+
+  it('applying a preset keeps the backdrop while the lock is on (backdrop independence)', async () => {
+    const harness = mount()
+    harness.studio.setLockedForTest(true)
+    const presetCard = [...harness.container.querySelectorAll('.ss-presetCard')]
+      .find(button => button.textContent?.includes('天空蓝')) as HTMLButtonElement
+    expect(presetCard).not.toBeNull()
+    act(() => { presetCard.click() })
+    // save runs, but the backdrop must NOT be replaced while locked.
+    await Promise.resolve()
+    expect(harness.studio.saveMock.mock.calls.length).toBe(1)
+    expect(harness.studio.applyBackgroundMock.mock.calls.length).toBe(0)
     harness.root.unmount()
   })
 })
