@@ -14,6 +14,20 @@
 - **光谱预设（7 套）**：红·绯霞 / 橙·晨橘 / 黄·暖阳 / 绿·翡翠 / 青·青瓷 / 天空蓝 / 紫·暮紫——全域浸色 + 色相墨文字 + 夜空式暗色模式，每套内置同色相 SVG 氛围背景，一键应用即持久保存；
 - **自定义背景**：本地图片上传（≤5MB，自动压缩到 1920px JPEG 并持久保存），独立于主题切换；「背景锁定」开关开启后切换主题不会覆盖你的背景图。
 
+## 界面预览
+
+<p align="center">
+  <img src="docs/screenshots/skin1.png" alt="Skin Lab 预览 1" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/skin2.png" alt="Skin Lab 预览 2" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/skin3.png" alt="Skin Lab 预览 3" width="100%">
+</p>
+
 ## 安装
 
 ```sh
