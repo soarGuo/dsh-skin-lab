@@ -337,7 +337,28 @@ export const STUDIO_CSS = `
   overflow: hidden;
 }
 [data-skin-studio] .ss-presetCard:hover { border-color: var(--dsw-alias-brand-primary); }
-[data-skin-studio] .ss-presetApplied { border-color: var(--dsw-alias-state-success-primary); }
+[data-skin-studio] .ss-presetApplied {
+  border: 2px solid var(--dsw-alias-state-success-primary) !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+[data-skin-studio] .ss-presetBadge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--dsw-alias-state-success-primary);
+  color: var(--dsw-alias-label-primary-inverted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
 [data-skin-studio] .ss-presetBackdrop {
   display: flex;
   align-items: center;

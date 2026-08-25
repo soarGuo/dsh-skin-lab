@@ -439,6 +439,7 @@ export function SkinStudioPanel(props: StudioPanelProps): ReactElement {
                 className={applied ? 'ss-presetCard ss-presetApplied' : 'ss-presetCard'}
                 onClick={() => { applyPreset(preset.id) }}
               >
+                {applied && <span className="ss-presetBadge">✓</span>}
                 <span className="ss-presetBackdrop" style={{ backgroundImage: `url("${preset.background}")` }} />
                 <span className="ss-presetBody">
                   <span className="ss-presetSwatches">
@@ -476,6 +477,7 @@ export function SkinStudioPanel(props: StudioPanelProps): ReactElement {
             onClick={() => { fileInputRef.current?.click() }}
             disabled={uploading}
           >
+            {isCustomBackdrop && <span className="ss-presetBadge">✓</span>}
             <span
               className="ss-presetBackdrop"
               style={isCustomBackdrop
@@ -491,7 +493,10 @@ export function SkinStudioPanel(props: StudioPanelProps): ReactElement {
                 自定义背景
                 {isCustomBackdrop && <span className="ss-presetCheck">✓ 使用中</span>}
               </span>
-              <label className="ss-lockRow">
+              <label
+                className="ss-lockRow"
+                onClick={(event) => { event.stopPropagation() }}
+              >
                 <input
                   type="checkbox"
                   className="ss-lockCheck"
