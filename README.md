@@ -17,15 +17,15 @@
 ## 界面预览
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/soarGuo/dsh-skin-lab/master/docs/screenshots/skin1.png" alt="Skin Lab 预览 1" width="100%">
+  <img src="https://cdn.jsdelivr.net/npm/dsh-skin-lab@1.0.2/docs/screenshots/skin1.png" alt="Skin Lab 预览 1" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/soarGuo/dsh-skin-lab/master/docs/screenshots/skin2.png" alt="Skin Lab 预览 2" width="100%">
+  <img src="https://cdn.jsdelivr.net/npm/dsh-skin-lab@1.0.2/docs/screenshots/skin2.png" alt="Skin Lab 预览 2" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/soarGuo/dsh-skin-lab/master/docs/screenshots/skin3.png" alt="Skin Lab 预览 3" width="100%">
+  <img src="https://cdn.jsdelivr.net/npm/dsh-skin-lab@1.0.2/docs/screenshots/skin3.png" alt="Skin Lab 预览 3" width="100%">
 </p>
 
 ## 安装
