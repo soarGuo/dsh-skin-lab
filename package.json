@@ -1,7 +1,7 @@
 {
   "name": "dsh-skin-lab",
-  "version": "0.1.0",
-  "description": "Skin Lab for the DSH Web GUI: official token browser, live try-on (theme override layers), theme freeze and skin JSON export for skin authors. Everything is a plugin.",
+  "version": "1.0.0",
+  "description": "Skin Lab for the DSH Web GUI: official token browser, live try-on (theme override layers), theme freeze, spectrum presets with SVG backdrops and custom backdrop upload for skin authors. Everything is a plugin.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
