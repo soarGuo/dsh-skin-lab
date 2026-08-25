@@ -34,6 +34,19 @@
     "README.md"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/soarGuo/dsh-skin-lab.git"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "theme",
+    "skin",
+    "token",
+    "web-ui"
+  ],
   "dependencies": {
     "schemastery": "^3.18.0"
   },
