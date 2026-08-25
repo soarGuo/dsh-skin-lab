@@ -339,11 +339,18 @@ export const STUDIO_CSS = `
 [data-skin-studio] .ss-presetCard:hover { border-color: var(--dsw-alias-brand-primary); }
 [data-skin-studio] .ss-presetApplied { border-color: var(--dsw-alias-state-success-primary); }
 [data-skin-studio] .ss-presetBackdrop {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 58px;
   background-size: cover;
   background-position: center;
   border-bottom: 1px solid var(--dsw-alias-border-l1);
+}
+[data-skin-studio] .ss-uploadHint {
+  font-size: 22px;
+  color: var(--dsw-alias-label-tertiary);
+  line-height: 1;
 }
 [data-skin-studio] .ss-presetBody { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 12px; }
 [data-skin-studio] .ss-presetSwatches { display: flex; gap: 5px; }

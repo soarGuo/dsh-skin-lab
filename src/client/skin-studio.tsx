@@ -9,9 +9,10 @@
  * or closing settings never discards it; "全部还原" or a refresh does.
  */
 
-import { useEffect, useMemo, useState, type CSSProperties, type ReactElement } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react'
 import type { ThemeTokenOverrides } from '@deepseek-ai/dsh-client-ui-theme/client'
 import { SKIN_PRESETS } from './presets.ts'
+import { compressBackdropImage } from './backdrop-upload.ts'
 import type { StudioController, StudioToken } from './studio-controller.ts'
 
 const GROUPS = [
@@ -90,6 +91,8 @@ export function SkinStudioPanel(props: StudioPanelProps): ReactElement {
   const [trialVersion, setTrialVersion] = useState(0)
   const [durableVersion, setDurableVersion] = useState(0)
   const [note, setNote] = useState('')
+  const [uploading, setUploading] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Follow theme/change (effective values, active theme) and the draft /
   // durable state. Draft cleanup is the controller's job — NOT the panel's.
@@ -207,6 +210,30 @@ export function SkinStudioPanel(props: StudioPanelProps): ReactElement {
       void studio.applyBackground('').then(() => { flash('已恢复官方外观') })
     })
   }
+
+  /** Pick a local image, compress it, and apply it as the durable backdrop. */
+  const pickBackdrop = (event: React.ChangeEvent<HTMLInputElement>): void => {
+    const file = event.target.files?.[0]
+    event.target.value = '' // allow re-picking the same file
+    if (file === undefined) return
+    setUploading(true)
+    void compressBackdropImage(file).then((dataUrl) => {
+      return studio.applyBackground(dataUrl)
+    }).then(() => {
+      flash('自定义背景已应用并保存（图片已压缩到 1920px）')
+    }).catch((error: unknown) => {
+      flash(error instanceof Error ? error.message : '背景图处理失败')
+    }).finally(() => {
+      setUploading(false)
+    })
+  }
+
+  /** Is the painted backdrop a custom upload (not one of the built-ins)? */
+  const isCustomBackdrop = ((): boolean => {
+    const current = studio.getBackground()
+    if (current === '') return false
+    return !SKIN_PRESETS.some(p => p.background === current)
+  })()
 
   /** The preset currently applied (exact match against the saved layer). */
   const appliedPresetId = ((): string | undefined => {
@@ -434,6 +461,41 @@ export function SkinStudioPanel(props: StudioPanelProps): ReactElement {
               <span className="ss-presetDesc">清除已保存的皮肤、背景图与试穿草稿，回到 DSH 默认外观</span>
             </span>
           </button>
+          <button
+            type="button"
+            className={isCustomBackdrop ? 'ss-presetCard ss-presetApplied' : 'ss-presetCard ss-presetOfficial'}
+            onClick={() => { fileInputRef.current?.click() }}
+            disabled={uploading}
+          >
+            <span
+              className="ss-presetBackdrop"
+              style={isCustomBackdrop
+                ? { backgroundImage: `url("${studio.getBackground()}")` }
+                : { backgroundImage: 'none' }}
+            >
+              {isCustomBackdrop
+                ? null
+                : <span className="ss-uploadHint">＋</span>}
+            </span>
+            <span className="ss-presetBody">
+              <span className="ss-presetName">
+                自定义背景
+                {isCustomBackdrop && <span className="ss-presetCheck">✓ 使用中</span>}
+              </span>
+              <span className="ss-presetDesc">
+                {uploading
+                  ? '正在压缩…'
+                  : '选一张本地图片（≤5MB），自动压缩到 1920px 并持久保存；点预设卡片可随时换回内置背景'}
+              </span>
+            </span>
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            style={{ display: 'none' }}
+            onChange={pickBackdrop}
+          />
         </div>
       </div>
 
