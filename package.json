@@ -34,6 +34,7 @@
     "lib",
     "docs",
     "cordis.patch.yml",
+    "CHANGELOG.md",
     "README.md"
   ],
   "license": "MIT",
