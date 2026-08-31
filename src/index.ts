@@ -6,7 +6,8 @@
  */
 
 import type { Context } from '@deepseek-ai/cordis'
-import { installSettingsSection, settingsNamespace } from '@deepseek-ai/dsh-settings'
+// Type-only: pulls the settings service seat (ctx.settings) into the Context merge.
+import type {} from '@deepseek-ai/dsh-settings'
 import z from 'schemastery'
 
 /** Stable cordis plugin name (matches cordis.patch.yml insert id). */
@@ -16,7 +17,7 @@ export const name = 'ui-skin-lab'
 export const inject: string[] = []
 
 /** Settings namespace for durable saved overrides, owned by the Skin Lab. */
-export const SKIN_LAB_NAMESPACE = settingsNamespace('skin-lab')
+export const SKIN_LAB_NAMESPACE = 'skin-lab'
 
 const overrideModeSchema = z.object({ light: z.string(), dark: z.string() })
 
@@ -51,13 +52,18 @@ export const SkinLabConfigSchema = z.object({
  * Declare the namespace + schema so saved overrides persist and re-resolve
  * across reloads. The browser half binds the scope, applies the layer on
  * boot, and writes on save — the host side never renders anything.
+ * The settings service is optional (absent outside the file-backed web/CLI
+ * compositions); `installSection` registers the schema with the composition
+ * entry as the base layer and keeps the browser half in sync via setSource.
  * @param ctx - cordis context.
  */
 export function apply(ctx: Context): void {
-  installSettingsSection(ctx, SKIN_LAB_NAMESPACE, SkinLabConfigSchema, {
-    overrides: {}, themes: [], background: '', customBackdrop: '', backdropLocked: false,
-  }, {
-    setSource: () => { /* value lives in the scope; the browser half applies it */ },
-    onChange: () => { /* the browser half re-applies on scope publish */ },
+  ctx.inject(['settings'], (settingsCtx) => {
+    settingsCtx.settings.installSection(settingsCtx, SKIN_LAB_NAMESPACE, SkinLabConfigSchema, {
+      overrides: {}, themes: [], background: '', customBackdrop: '', backdropLocked: false,
+    }, {
+      setSource: () => { /* value lives in the scope; the browser half applies it */ },
+      onChange: () => { /* the browser half re-applies on scope publish */ },
+    })
   })
 }

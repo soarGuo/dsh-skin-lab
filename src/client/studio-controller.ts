@@ -16,7 +16,7 @@
  * are applied from this panel (applyTheme / resetTheme).
  */
 
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
+import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type { ThemeRuntime, ThemeSnapshot, ThemeTokenOverrides } from '@deepseek-ai/dsh-client-ui-theme/client'
 import type { SettingsNamespace } from '@deepseek-ai/dsh-settings/types'
 import { TOKEN_CATALOG, type CatalogToken } from './token-catalog.generated.ts'

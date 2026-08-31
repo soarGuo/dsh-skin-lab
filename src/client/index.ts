@@ -12,9 +12,12 @@ import type {} from '@deepseek-ai/dsh-client-ui-theme/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 // Type-only: pulls the settingsScope binder seat (ctx.settingsScope) into the Context merge.
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-// Type-only: pulls the slots registry seat (ctx.slots) into the Context merge.
+// Type-only: pulls the slots registry seat (ctx.slots) into the Context merge
+// (owned by ui-renderer since 0.1.2; ui-slots contributes the SlotMap types).
 import type {} from '@deepseek-ai/dsh-client-ui-slots'
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
+import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+// The client context IS the cordis Context since 0.1.2 (dsh-client-runtime retired).
+import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import { SkinStudioPanel } from './skin-studio.tsx'
 import { createStudio } from './studio-controller.ts'
 import { STUDIO_CSS } from './studio.css.ts'

@@ -2,6 +2,25 @@
 
 All notable changes to dsh-skin-lab.
 
+## 1.0.3 — 2026-08-31
+
+Adapt to the DeepSeek Harness 0.1.2 settings/client API.
+
+- Migrate host-side settings registration to `ctx.settings.installSection`
+  (the `installSettingsSection` / `settingsNamespace` exports were removed
+  in DSH 0.1.2-alpha.2; the previous version fails to load there).
+- The `skin-lab` namespace registers through the optional `settings`
+  service, so the host half still loads in compositions without a settings
+  provider.
+- Client half: type imports move to `@deepseek-ai/cordis` (the
+  `dsh-client-runtime` package is retired in 0.1.2); the `ctx.slots` seat
+  now comes from `@deepseek-ai/dsh-client-ui-renderer`.
+- `dsh.client.inject` now lists the 0.1.2 provider packages
+  (`dsh-client-connection`, `dsh-api-remotes`, `dsh-client-ui-slots`,
+  `dsh-client-ui-settings`, `dsh-client-ui-theme`) instead of the retired
+  `dsh-client-runtime`.
+- Update dev dependency ranges to `^0.1.2-alpha.2`.
+
 ## 1.0.0 — 2026-08-25
 
 Initial public release.
