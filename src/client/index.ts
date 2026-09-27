@@ -8,9 +8,8 @@
 import { createElement } from 'react'
 // Type-only: pulls the theme service seat (ctx.theme) into the Context merge.
 import type {} from '@deepseek-ai/dsh-client-ui-theme/client'
-// Type-only: pulls the settings.section SlotMap declaration into the slots registry types.
-import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-// Type-only: pulls the settingsScope binder seat (ctx.settingsScope) into the Context merge.
+// Type-only: pulls the settings.section SlotMap declaration and the
+// configForms seat (ctx.configForms) into the Context merge.
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 // Type-only: pulls the slots registry seat (ctx.slots) into the Context merge
 // (owned by ui-renderer since 0.1.2; ui-slots contributes the SlotMap types).
@@ -23,10 +22,11 @@ import { createStudio } from './studio-controller.ts'
 import { STUDIO_CSS } from './studio.css.ts'
 
 /** Services required before the lab can mount its section and saved layer.
- * `connection` + `remote` are the settingsScope transport — without them the
- * binder may read a missing connection at apply time and the durable state
- * silently never replays (the restart-loses-everything bug). */
-export const inject = ['slots', 'theme', 'settingsScope', 'connection', 'remote']
+ * `configForms` is the durable-state transport: DSH 0.1.7 replaced the removed
+ * `settingsScope` binder with one config form per Host entry, and `connection`
+ * + `remote` are what that form reads and writes through. Without them the
+ * saved layer would silently never replay (the restart-loses-everything bug). */
+export const inject = ['slots', 'theme', 'configForms', 'connection', 'remote']
 
 const STYLE_TAG_ID = 'dsh-skin-lab/studio.css'
 

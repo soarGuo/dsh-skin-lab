@@ -38,9 +38,9 @@ export default defineConfig([
     // Keep lib/index.js (package.json "type": "module" already marks it ESM).
     fixedExtension: false,
     // cordis + settings + schemastery resolve at runtime from the dsh profile
-    // tree (settings) or the package's own install (schemastery), never
-    // bundled here.
-    external: ['@deepseek-ai/cordis', '@deepseek-ai/dsh-settings', 'schemastery'],
+    // tree (the host provides the official @deepseek-ai/schemastery build),
+    // never bundled here.
+    external: ['@deepseek-ai/cordis', '@deepseek-ai/dsh-settings', '@deepseek-ai/schemastery'],
   },
   // Browser client bundle: lib/client.js, a __ModuleLoader__ closure factory.
   {
@@ -57,9 +57,6 @@ export default defineConfig([
     // Anything not in the platform module table must inline (React stays
     // external; every private dependency bundles).
     noExternal: (id: string) => (PLATFORM_MODULES.includes(id as never) ? undefined : true),
-    define: {
-      'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV ?? 'production'),
-    },
     outputOptions: {
       entryFileNames: 'client.js',
       banner: `window.__ModuleLoader__.load({ id: ${JSON.stringify(ID)}, factory: (require) => {`,

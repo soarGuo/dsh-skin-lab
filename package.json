@@ -1,6 +1,6 @@
 {
   "name": "dsh-skin-lab",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Skin Lab for the DSH Web GUI: official token browser, live try-on (theme override layers), theme freeze, spectrum presets with SVG backdrops and custom backdrop upload for skin authors. Everything is a plugin.",
   "type": "module",
   "main": "lib/index.js",
@@ -9,9 +9,27 @@
     "./client": "./lib/client.js",
     "./package.json": "./package.json"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/soarGuo/dsh-skin-lab.git"
+  },
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "compatibility": {
+      "dsh": ">=0.1.7-alpha.2 <0.2.0",
+      "dshReleases": {
+        "0.1.7-alpha.2": "compatible",
+        "0.1.7-rc.1": "compatible",
+        "0.1.7-rc.2": "compatible"
+      },
+      "profiles": [
+        "web"
+      ]
     },
     "client": {
       "inject": [
@@ -26,7 +44,7 @@
   },
   "scripts": {
     "build": "tsdown",
-    "prepare": "tsdown",
+    "prepublishOnly": "tsdown",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
@@ -38,10 +56,6 @@
     "README.md"
   ],
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/soarGuo/dsh-skin-lab.git"
-  },
   "keywords": [
     "dsh",
     "deepseek-harness",
@@ -51,18 +65,23 @@
     "token",
     "web-ui"
   ],
-  "dependencies": {
-    "schemastery": "^3.18.0"
-  },
   "peerDependencies": {
-    "react": "^18.2.0"
+    "@deepseek-ai/cordis": "^4.0.4",
+    "@deepseek-ai/dsh-client-ui-renderer": ">=0.1.7-alpha.2",
+    "@deepseek-ai/dsh-client-ui-settings": ">=0.1.7-alpha.2",
+    "@deepseek-ai/dsh-client-ui-slots": ">=0.1.7-alpha.2",
+    "@deepseek-ai/dsh-client-ui-theme": ">=0.1.7-alpha.2",
+    "@deepseek-ai/schemastery": "^3.18.4",
+    "react": ">=18.2.0"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-client-ui-settings": "^0.1.2-alpha.2",
-    "@deepseek-ai/dsh-client-ui-slots": "^0.1.2-alpha.2",
-    "@deepseek-ai/dsh-client-ui-theme": "^0.1.2-alpha.2",
-    "@deepseek-ai/dsh-settings": "^0.1.2-alpha.2",
+    "@deepseek-ai/cordis": "^4.0.4",
+    "@deepseek-ai/dsh-client-ui-renderer": "^0.1.7-rc.2",
+    "@deepseek-ai/dsh-client-ui-settings": "^0.1.7-rc.2",
+    "@deepseek-ai/dsh-client-ui-slots": "^0.1.7-rc.2",
+    "@deepseek-ai/dsh-client-ui-theme": "^0.1.7-rc.2",
+    "@deepseek-ai/dsh-settings": "^0.1.7-rc.2",
+    "@deepseek-ai/schemastery": "^3.18.4",
     "@types/node": "^22.20.0",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",

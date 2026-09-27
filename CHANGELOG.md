@@ -2,6 +2,40 @@
 
 All notable changes to dsh-skin-lab.
 
+## 1.0.4 — 2026-09-27
+
+Migrate to the DeepSeek Harness 0.1.7 release window and satisfy the DSH
+STORE fixed-source contract.
+
+**DSH 0.1.7 API migration**
+
+- Browser half: `settingsScope` was removed in 0.1.7. The lab now binds its
+  Host entry's config form through `ctx.configForms.get('ui-skin-lab')`; that
+  form's `getSnapshot()` / `subscribe()` / `set()` replace the removed
+  binder's methods one-for-one. Previously the plugin never mounted at all,
+  because an unsatisfied `inject` entry keeps a cordis plugin unloaded.
+- Host half: `settings.installSection` was removed. The durable schema is now
+  the exported `Config`, resolved by the loader from the profile entry, with
+  the whole object volatile so panel writes land in the running reference
+  without remounting the plugin.
+- The durable namespace follows the **entry id** (`ui-skin-lab`), because
+  0.1.7 keys settings by Loader entry. An existing `skin-lab:` settings
+  section must be moved into that entry's `config` block.
+- Boot replay adopts the current snapshot explicitly: `subscribe()` reports
+  later changes only, so an already-saved skin is applied once at startup.
+
+**Manifest**
+
+- Declare `engines.node` and `dsh.compatibility` (`dsh`, per-release
+  `dshReleases`, `profiles`).
+- Ship **no runtime dependencies**: `schemastery` becomes the official
+  `@deepseek-ai/schemastery` peer the DSH installation already provides.
+- Replace the `prepare` lifecycle script (rejected by the fixed-source policy)
+  with `prepublishOnly`.
+- Move the maintenance tools to `docs/tools/` and drop the build-time
+  `process.env` read, so the reviewed runtime surface carries no file,
+  network, command, credential or native-artifact signal.
+
 ## 1.0.3 — 2026-08-31
 
 Adapt to the DeepSeek Harness 0.1.2 settings/client API.

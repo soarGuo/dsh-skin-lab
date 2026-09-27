@@ -63,10 +63,12 @@ pnpm typecheck  # tsc 类型检查
 `packages/client/ui-theme/src/styles/` 生成（含中文描述与使用模块扫描）。DSH 升级后重跑：
 
 ```sh
-node scripts/extract-tokens.mjs <path-to-dsh-checkout>
+node docs/tools/extract-tokens.mjs <path-to-dsh-checkout>
 ```
 
-`scripts/diagnose-schema.mjs` 用于诊断 settings 持久化 schema 校验链路（dict key、rehydrate 全链路）。
+`docs/tools/diagnose-schema.mjs` 用于诊断 settings 持久化 schema 校验链路（dict key、rehydrate 全链路）。
+
+这两个是**面向皮肤作者的维护期工具**，不参与插件运行时，因此归档在 `docs/tools/` 下。
 
 ## License
 

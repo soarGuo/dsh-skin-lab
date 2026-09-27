@@ -18,7 +18,6 @@
 
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type { ThemeRuntime, ThemeSnapshot, ThemeTokenOverrides } from '@deepseek-ai/dsh-client-ui-theme/client'
-import type { SettingsNamespace } from '@deepseek-ai/dsh-settings/types'
 import { TOKEN_CATALOG, type CatalogToken } from './token-catalog.generated.ts'
 
 /** Durable config shape for the `skin-lab` namespace (mirrors the Host schema). */
@@ -40,8 +39,8 @@ export interface FrozenTheme {
   tokens: Record<string, string>
 }
 
-/** The namespace string the Host registers (mirrors src/index.ts). */
-const SKIN_LAB_NAMESPACE = 'skin-lab' as SettingsNamespace
+/** The Host profile entry id owning the durable config (mirrors src/index.ts). */
+const SKIN_LAB_ENTRY_ID = 'ui-skin-lab'
 
 export interface StudioToken extends CatalogToken {
   /** Registered by a third-party theme or override layer (no shipped values). */
@@ -186,10 +185,10 @@ export function createStudio(ctx: ClientContext): StudioController {
     style.backgroundAttachment = 'fixed'
   }
 
-  // Boot replay: when the settings scope lands (async load), re-apply the
+  // Boot replay: when the entry's config form lands (async load), re-apply the
   // saved layer, re-register every frozen theme and repaint the backdrop,
   // then notify the panel.
-  const scope = ctx.settingsScope.bind<SkinLabConfig>({ namespace: SKIN_LAB_NAMESPACE })
+  const scope = ctx.configForms.get<SkinLabConfig>(SKIN_LAB_ENTRY_ID)
   const adopt = (): void => {
     const value = scope.getSnapshot().value
     saved = value?.overrides ?? {}
@@ -205,6 +204,10 @@ export function createStudio(ctx: ClientContext): StudioController {
     notify(durableListeners)
   }
   scope.subscribe(adopt)
+  // The form's snapshot can already be resolved when we subscribe (the mirror
+  // derives on construction) and `subscribe` reports only later changes, so
+  // adopt once explicitly: an already-saved skin must replay on boot.
+  adopt()
 
   return {
     tokens,

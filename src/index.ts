@@ -1,23 +1,32 @@
 /**
- * Host half of the Skin Lab: declares the `skin-lab` settings namespace
- * (durable saved-override layers) so the browser half can persist schemes
- * across reloads. Everything visual still lives in the browser.
+ * Host half of the Skin Lab: declares the `ui-skin-lab` profile entry's config
+ * schema (durable saved-override layers) so the browser half can persist
+ * schemes across reloads. Everything visual still lives in the browser.
+ *
+ * DSH 0.1.7 owns configuration per Loader entry: the profile patch's `config`
+ * block IS the durable layer, and the browser half reads/writes it through
+ * `configForms.get(entryId)`. The removed `settings.installSection` /
+ * `setSource` registration is therefore gone — exporting {@link Config} is what
+ * makes the entry's fields addressable, and marking them volatile lets the
+ * panel commit edits in place without remounting the plugin.
  * @module dsh-skin-lab
  */
 
 import type { Context } from '@deepseek-ai/cordis'
-// Type-only: pulls the settings service seat (ctx.settings) into the Context merge.
-import type {} from '@deepseek-ai/dsh-settings'
-import z from 'schemastery'
+import z from '@deepseek-ai/schemastery'
 
 /** Stable cordis plugin name (matches cordis.patch.yml insert id). */
 export const name = 'ui-skin-lab'
 
-/** No host services required — settings registration injects its own. */
+/** No host services required — the loader resolves config from this schema. */
 export const inject: string[] = []
 
-/** Settings namespace for durable saved overrides, owned by the Skin Lab. */
-export const SKIN_LAB_NAMESPACE = 'skin-lab'
+/**
+ * Profile entry id owning the durable Skin Lab state. This is the namespace the
+ * browser half passes to `configForms.get()` (0.1.7 keys settings by entry id,
+ * not by a plugin-chosen namespace string).
+ */
+export const SKIN_LAB_ENTRY_ID = 'ui-skin-lab'
 
 const overrideModeSchema = z.object({ light: z.string(), dark: z.string() })
 
@@ -39,31 +48,26 @@ export interface SkinLabConfig {
   backdropLocked: boolean
 }
 
-/** Durable Skin Lab state persisted in the `skin-lab` namespace. */
-export const SkinLabConfigSchema = z.object({
+/**
+ * Durable Skin Lab state, resolved by the loader from the profile entry.
+ *
+ * The whole object is volatile: the panel writes single fields from the browser
+ * (`save`, `applyBackground`, `freezeTheme`, …) and each write must land in the
+ * running reference without re-mounting the plugin.
+ */
+export const Config = z.object({
   overrides: z.dict(overrideModeSchema).default({}),
   themes: z.array(frozenThemeSchema).default([]),
   background: z.string().default(''),
   customBackdrop: z.string().default(''),
   backdropLocked: z.boolean().default(false),
-})
+}).volatile()
 
 /**
- * Declare the namespace + schema so saved overrides persist and re-resolve
- * across reloads. The browser half binds the scope, applies the layer on
- * boot, and writes on save — the host side never renders anything.
- * The settings service is optional (absent outside the file-backed web/CLI
- * compositions); `installSection` registers the schema with the composition
- * entry as the base layer and keeps the browser half in sync via setSource.
- * @param ctx - cordis context.
+ * Nothing to register on the host: 0.1.7 keeps this entry's config in the
+ * profile patch, and the browser half owns every read and write.
+ * @param _ctx - cordis context (unused; kept for the plugin seam).
  */
-export function apply(ctx: Context): void {
-  ctx.inject(['settings'], (settingsCtx) => {
-    settingsCtx.settings.installSection(settingsCtx, SKIN_LAB_NAMESPACE, SkinLabConfigSchema, {
-      overrides: {}, themes: [], background: '', customBackdrop: '', backdropLocked: false,
-    }, {
-      setSource: () => { /* value lives in the scope; the browser half applies it */ },
-      onChange: () => { /* the browser half re-applies on scope publish */ },
-    })
-  })
+export function apply(_ctx: Context): void {
+  // Intentionally empty — see the module comment.
 }
